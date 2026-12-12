@@ -5,4 +5,4 @@ metadata:
   name: release-beacon
 spec:
   description: "Kargo for the release-beacon demo"
-  version: "<latest-from-akuity-ui>"
+  version: "v1.12.8-ak.0"
