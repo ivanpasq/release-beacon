@@ -1,0 +1,4 @@
+stage: dev
+region: eu-local
+service:
+  nodePort: 30081

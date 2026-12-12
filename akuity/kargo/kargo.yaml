@@ -1,0 +1,8 @@
+# Apply: akuity kargo apply -f akuity/kargo/
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Kargo
+metadata:
+  name: release-beacon
+spec:
+  description: "Kargo for the release-beacon demo"
+  version: "<latest-from-akuity-ui>"

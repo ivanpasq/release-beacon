@@ -1,0 +1,5 @@
+stage: prod-eu
+region: eu-west
+service:
+  nodePort: 30080
+replicas: 2

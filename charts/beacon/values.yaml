@@ -1,0 +1,26 @@
+# Defaults shared by every stage. Per-stage overrides live in env/<stage>/values.yaml.
+# image.tag is NOT set by hand: Kargo injects it from the Freight at promotion time.
+image:
+  repository: ghcr.io/ivanpasq/release-beacon
+  tag: ""
+
+replicas: 1
+
+# Shown on the page. Change it on main to ship a "config-only" release.
+color: "#2563eb"
+
+# Filled per stage.
+stage: ""
+region: local
+
+# Filled by Kargo at promotion time (ctx.targetFreight.name).
+freight: ""
+
+features:
+  # Turning this on ships a bug on purpose: /api/hello answers 500.
+  newGreeting: false
+
+service:
+  port: 8080
+  # Exposed on the kind node; mapped to a localhost port in clusters/*.yaml.
+  nodePort: null

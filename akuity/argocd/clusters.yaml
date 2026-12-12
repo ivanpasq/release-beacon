@@ -1,0 +1,32 @@
+apiVersion: argocd.akuity.io/v1alpha1
+kind: Cluster
+metadata:
+  name: nonprod
+  labels:
+    tier: nonprod
+spec:
+  description: "kind beacon-nonprod: dev, test, staging"
+  data:
+    size: small
+---
+apiVersion: argocd.akuity.io/v1alpha1
+kind: Cluster
+metadata:
+  name: prod-eu
+  labels:
+    tier: prod
+spec:
+  description: "kind beacon-prod-eu: EU production region"
+  data:
+    size: small
+---
+apiVersion: argocd.akuity.io/v1alpha1
+kind: Cluster
+metadata:
+  name: prod-us
+  labels:
+    tier: prod
+spec:
+  description: "kind beacon-prod-us: US production region"
+  data:
+    size: small

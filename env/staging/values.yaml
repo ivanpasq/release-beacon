@@ -1,0 +1,4 @@
+stage: staging
+region: eu-local
+service:
+  nodePort: 30083

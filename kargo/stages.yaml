@@ -1,0 +1,120 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: dev
+  namespace: release-beacon
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: beacon
+      sources:
+        direct: true
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitRepo
+          value: https://github.com/ivanpasq/release-beacon
+        - name: imageRepo
+          value: ghcr.io/ivanpasq/release-beacon
+      steps:
+        - task:
+            name: promote-helm
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: test
+  namespace: release-beacon
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: beacon
+      sources:
+        stages: [dev]
+  verification:
+    analysisTemplates:
+      - name: smoke-test
+    args:
+      - name: url
+        value: http://beacon.beacon-${{ ctx.stage }}.svc.cluster.local:8080
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitRepo
+          value: https://github.com/ivanpasq/release-beacon
+        - name: imageRepo
+          value: ghcr.io/ivanpasq/release-beacon
+      steps:
+        - task:
+            name: promote-helm
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: staging
+  namespace: release-beacon
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: beacon
+      sources:
+        stages: [test]
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitRepo
+          value: https://github.com/ivanpasq/release-beacon
+        - name: imageRepo
+          value: ghcr.io/ivanpasq/release-beacon
+      steps:
+        - task:
+            name: promote-helm
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: prod-eu
+  namespace: release-beacon
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: beacon
+      sources:
+        stages: [staging]
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitRepo
+          value: https://github.com/ivanpasq/release-beacon
+        - name: imageRepo
+          value: ghcr.io/ivanpasq/release-beacon
+      steps:
+        - task:
+            name: promote-helm
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: prod-us
+  namespace: release-beacon
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: beacon
+      sources:
+        stages: [staging]
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitRepo
+          value: https://github.com/ivanpasq/release-beacon
+        - name: imageRepo
+          value: ghcr.io/ivanpasq/release-beacon
+      steps:
+        - task:
+            name: promote-helm

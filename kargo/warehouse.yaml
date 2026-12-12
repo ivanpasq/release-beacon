@@ -1,0 +1,18 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: beacon
+  namespace: release-beacon
+spec:
+  interval: 2m
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/ivanpasq/release-beacon
+        constraint: ^1.0.0
+        discoveryLimit: 10
+    - git:
+        repoURL: https://github.com/ivanpasq/release-beacon
+        branch: main
+        includePaths:
+          - charts/beacon
+          - env

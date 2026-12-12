@@ -1,0 +1,29 @@
+# Functional smoke test used as Stage verification.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: smoke-test
+  namespace: release-beacon
+spec:
+  args:
+    - name: url
+  metrics:
+    - name: api-hello
+      provider:
+        job:
+          spec:
+            backoffLimit: 0
+            template:
+              spec:
+                restartPolicy: Never
+                containers:
+                  - name: smoke
+                    image: curlimages/curl:8.11.1
+                    command: ["sh", "-c"]
+                    args:
+                      - |
+                        set -e
+                        echo "checking {{args.url}}"
+                        curl -fsS --retry 10 --retry-delay 3 --retry-all-errors "{{args.url}}/healthz"
+                        curl -fsS "{{args.url}}/api/hello"
+                        echo "smoke test passed"

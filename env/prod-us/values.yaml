@@ -1,0 +1,5 @@
+stage: prod-us
+region: us-east
+service:
+  nodePort: 30080
+replicas: 2

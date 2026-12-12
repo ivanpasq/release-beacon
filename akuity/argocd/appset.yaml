@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: beacon
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - { stage: dev,     cluster: nonprod }
+          - { stage: test,    cluster: nonprod }
+          - { stage: staging, cluster: nonprod }
+          - { stage: prod-eu, cluster: prod-eu }
+          - { stage: prod-us, cluster: prod-us }
+  template:
+    metadata:
+      name: "beacon-{{ .stage }}"
+      annotations:
+        kargo.akuity.io/authorized-stage: "release-beacon:{{ .stage }}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/ivanpasq/release-beacon
+        targetRevision: "stage/{{ .stage }}"
+        path: .
+      destination:
+        name: "{{ .cluster }}"
+        namespace: "beacon-{{ .stage }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

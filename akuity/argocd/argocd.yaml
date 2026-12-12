@@ -1,0 +1,9 @@
+# Apply: akuity argocd apply -f akuity/argocd/
+apiVersion: argocd.akuity.io/v1alpha1
+kind: ArgoCD
+metadata:
+  name: release-beacon
+spec:
+  description: "Argo CD for the release-beacon demo"
+  version: v3.6.6
+  instanceSpec: {}

@@ -1,0 +1,10 @@
+# Create: kind create cluster --config clusters/nonprod.yaml --kubeconfig .kube/config
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: beacon-nonprod
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - { containerPort: 30081, hostPort: 8081, listenAddress: 127.0.0.1 }  # dev
+      - { containerPort: 30082, hostPort: 8082, listenAddress: 127.0.0.1 }  # test
+      - { containerPort: 30083, hostPort: 8083, listenAddress: 127.0.0.1 }  # staging
