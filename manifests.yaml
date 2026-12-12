@@ -54,9 +54,9 @@ spec:
             - name: BEACON_COLOR
               value: "#2563eb"
             - name: BEACON_FREIGHT
-              value: "93064f07b6cc864a4cd32c3835092f369b615d16"
+              value: "1f1221fc10c4464c38b1d95cb6894599c4da2b03"
             - name: BEACON_FEATURE_NEW_GREETING
-              value: "true"
+              value: "false"
           readinessProbe:
             httpGet:
               path: /healthz
