@@ -7,7 +7,7 @@ metadata:
   labels:
     app.kubernetes.io/name: beacon
     app.kubernetes.io/instance: beacon
-    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/version: "1.1.0"
 spec:
   type: NodePort
   selector:
@@ -27,7 +27,7 @@ metadata:
   labels:
     app.kubernetes.io/name: beacon
     app.kubernetes.io/instance: beacon
-    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/version: "1.1.0"
 spec:
   replicas: 1
   selector:
@@ -42,7 +42,7 @@ spec:
     spec:
       containers:
         - name: beacon
-          image: "ghcr.io/ivanpasq/release-beacon:1.0.0"
+          image: "ghcr.io/ivanpasq/release-beacon:1.1.0"
           ports:
             - name: http
               containerPort: 8080
@@ -54,7 +54,7 @@ spec:
             - name: BEACON_COLOR
               value: "#2563eb"
             - name: BEACON_FREIGHT
-              value: "ae438de2ce616891dfa0f2cfbf574b1907cab0c1"
+              value: "995fe3fd83331ffb74b156f6f799bccf1844fc85"
             - name: BEACON_FEATURE_NEW_GREETING
               value: "false"
           readinessProbe:
