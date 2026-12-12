@@ -5,5 +5,5 @@ metadata:
   name: release-beacon
 spec:
   description: "Argo CD for the release-beacon demo"
-  version: v3.6.6
+  version: v3.6.4-ak.113
   instanceSpec: {}
