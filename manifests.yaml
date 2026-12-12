@@ -1,0 +1,73 @@
+---
+# Source: beacon/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: beacon
+  labels:
+    app.kubernetes.io/name: beacon
+    app.kubernetes.io/instance: beacon
+    app.kubernetes.io/version: "1.0.0"
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: beacon
+    app.kubernetes.io/instance: beacon
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30083
+---
+# Source: beacon/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beacon
+  labels:
+    app.kubernetes.io/name: beacon
+    app.kubernetes.io/instance: beacon
+    app.kubernetes.io/version: "1.0.0"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: beacon
+      app.kubernetes.io/instance: beacon
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: beacon
+        app.kubernetes.io/instance: beacon
+    spec:
+      containers:
+        - name: beacon
+          image: "ghcr.io/ivanpasq/release-beacon:1.0.0"
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: BEACON_STAGE
+              value: "staging"
+            - name: BEACON_REGION
+              value: "eu-local"
+            - name: BEACON_COLOR
+              value: "#2563eb"
+            - name: BEACON_FREIGHT
+              value: "ae438de2ce616891dfa0f2cfbf574b1907cab0c1"
+            - name: BEACON_FEATURE_NEW_GREETING
+              value: "false"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
