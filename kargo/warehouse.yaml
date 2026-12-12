@@ -4,6 +4,7 @@ metadata:
   name: beacon
   namespace: release-beacon
 spec:
+  shard: local
   interval: 2m
   subscriptions:
     - image:

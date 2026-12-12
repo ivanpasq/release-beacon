@@ -4,6 +4,7 @@ metadata:
   name: dev
   namespace: release-beacon
 spec:
+  shard: local
   requestedFreight:
     - origin:
         kind: Warehouse
@@ -27,6 +28,7 @@ metadata:
   name: test
   namespace: release-beacon
 spec:
+  shard: local
   requestedFreight:
     - origin:
         kind: Warehouse
@@ -56,6 +58,7 @@ metadata:
   name: staging
   namespace: release-beacon
 spec:
+  shard: local
   requestedFreight:
     - origin:
         kind: Warehouse
@@ -79,6 +82,7 @@ metadata:
   name: prod-eu
   namespace: release-beacon
 spec:
+  shard: local
   requestedFreight:
     - origin:
         kind: Warehouse
@@ -102,6 +106,7 @@ metadata:
   name: prod-us
   namespace: release-beacon
 spec:
+  shard: local
   requestedFreight:
     - origin:
         kind: Warehouse
