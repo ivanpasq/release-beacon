@@ -54,7 +54,7 @@ spec:
             - name: BEACON_COLOR
               value: "#2563eb"
             - name: BEACON_FREIGHT
-              value: "995fe3fd83331ffb74b156f6f799bccf1844fc85"
+              value: "d50b70058474ee0a175ef30261676351f3037816"
             - name: BEACON_FEATURE_NEW_GREETING
               value: "false"
           readinessProbe:
