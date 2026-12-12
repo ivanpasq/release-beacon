@@ -53,7 +53,7 @@ var page = template.Must(template.New("page").Parse(`<!DOCTYPE html>
  h1{font-size:4rem;margin:0} p{font-size:1.4rem;margin:.4rem 0} code{opacity:.8}
 </style></head>
 <body><div class="card">
- <h1>v{{.Version}}</h1>
+ <h1>version {{.Version}}</h1>
  <p>stage <b>{{.Stage}}</b> · region <b>{{.Region}}</b></p>
  <p><code>freight {{.Freight}}</code></p>
 </div></body></html>`))
