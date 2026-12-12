@@ -1,4 +1,3 @@
-apiVersion: kargo.akuity.io/v1alpha1
 kind: Stage
 metadata:
   name: dev
@@ -98,7 +97,7 @@ spec:
           value: ghcr.io/ivanpasq/release-beacon
       steps:
         - task:
-            name: promote-helm
+            name: promote-helm-pr
 ---
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Stage
@@ -122,4 +121,4 @@ spec:
           value: ghcr.io/ivanpasq/release-beacon
       steps:
         - task:
-            name: promote-helm
+            name: promote-helm-pr

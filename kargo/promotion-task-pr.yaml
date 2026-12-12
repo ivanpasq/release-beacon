@@ -1,0 +1,86 @@
+# Same rendering as promote-helm, but the gate is a code review of the RENDERED manifests
+# Used by the prod Stages.
+#
+# Closing the PR without merging fails the Promotion: that is the "reject" button.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: PromotionTask
+metadata:
+  name: promote-helm-pr
+  namespace: release-beacon
+spec:
+  vars:
+    - name: gitRepo
+    - name: imageRepo
+  steps:
+    # ./out starts from the current stage/<stage>, so the PR diff shows
+    # exactly what changes in production, line by line.
+    - uses: git-clone
+      config:
+        repoURL: ${{ vars.gitRepo }}
+        checkout:
+          - commit: ${{ commitFrom(vars.gitRepo).ID }}
+            path: ./src
+          - branch: stage/${{ ctx.stage }}
+            create: true
+            path: ./out
+
+    - uses: git-clear
+      config:
+        path: ./out
+
+    - uses: helm-template
+      config:
+        path: ./src/charts/beacon
+        releaseName: beacon
+        valuesFiles:
+          - ./src/env/${{ ctx.stage }}/values.yaml
+        setValues:
+          - key: image.tag
+            value: ${{ imageFrom(vars.imageRepo).Tag }}
+          - key: freight
+            value: ${{ ctx.targetFreight.name }}
+        outPath: ./out/manifests.yaml
+
+    - uses: git-commit
+      config:
+        path: ./out
+        message: "promote beacon ${{ imageFrom(vars.imageRepo).Tag }} to ${{ ctx.stage }} (freight ${{ ctx.targetFreight.name }})"
+
+    # Not the protected branch: a temporary branch kargo/promotion/<promotion-name>.
+    - uses: git-push
+      as: push
+      config:
+        path: ./out
+        generateTargetBranch: true
+
+    - uses: git-open-pr
+      as: open-pr
+      config:
+        repoURL: ${{ vars.gitRepo }}
+        sourceBranch: ${{ task.outputs['push'].branch }}
+        targetBranch: stage/${{ ctx.stage }}
+        title: "Promote beacon ${{ imageFrom(vars.imageRepo).Tag }} to ${{ ctx.stage }}"
+        description: |
+          Kargo promotion **${{ ctx.promotion }}**, requested by `${{ ctx.meta.promotion.actor }}`.
+
+          - Stage: `${{ ctx.stage }}`
+          - Freight: `${{ ctx.targetFreight.name }}`
+          - Image: `${{ vars.imageRepo }}:${{ imageFrom(vars.imageRepo).Tag }}`
+          - Config commit: `${{ commitFrom(vars.gitRepo).ID }}`
+
+          Review the rendered manifests below. **Merge** to deploy, **close** to reject.
+
+    # Polls GitHub until the PR is merged (step succeeds) or closed (Promotion fails).
+    - uses: git-wait-for-pr
+      as: wait-for-pr
+      config:
+        repoURL: ${{ vars.gitRepo }}
+        prNumber: ${{ task.outputs['open-pr'].pr.id }}
+
+    - uses: argocd-update
+      config:
+        apps:
+          - name: beacon-${{ ctx.stage }}
+            sources:
+              - repoURL: ${{ vars.gitRepo }}
+                desiredRevision: ${{ task.outputs['wait-for-pr'].commit }}

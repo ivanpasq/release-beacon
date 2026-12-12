@@ -12,7 +12,8 @@ region and the Kargo Freight that put it there. It makes every promotion visible
 | Tag `v1.1.0` → it walks to staging alone | Warehouse discovery, Freight, auto-promotion per Stage (ProjectConfig) |
 | Change only the colour in Helm values | Git + image **in the same Freight**: config is promoted like code |
 | Turn on a buggy feature flag | **Verification** (AnalysisTemplate) stops the Freight in `test`; it never reaches staging |
-| Promote to prod-eu and prod-us | Manual gate, **parallel** fan-out to two "regions" |
+| Promote to prod-eu and prod-us | **Parallel** fan-out to two "regions", each gated by a **pull request on the rendered manifests** |
+| Close the prod PR instead of merging | The Promotion fails: rejecting a release is a code-review decision, tracked on GitHub |
 | Bug found in prod-eu | **Rollback** = promote the previous Freight, one click |
 | Delete the Deployment by hand | Argo CD self-heal on a cluster that SaaS cannot reach inbound |
 | One promotion recipe for 5 Stages | `PromotionTask`, Helm rendered to `stage/<name>` branches (rendered-manifests pattern) |
@@ -27,10 +28,11 @@ env/<stage>/          Per-stage Helm values (stage, region, NodePort, replicas)
 clusters/             kind configs for the 3 local clusters
 akuity/argocd/        Declarative Argo CD instance, clusters, ApplicationSet  (akuity argocd apply)
 akuity/kargo/         Declarative Kargo instance and self-hosted agent       (akuity kargo apply)
-kargo/                Project, ProjectConfig, Warehouse, PromotionTask, AnalysisTemplate, Stages
+kargo/                Project, ProjectConfig, Warehouse, PromotionTasks (direct push / PR), AnalysisTemplate, Stages
 ```
 
-Branches: `main` is written by humans. `stage/<name>` holds rendered manifests and is written **only by Kargo**.
+Branches: `main` is written by humans. `stage/<name>` holds rendered manifests and is written **only by Kargo**:
+directly for dev/test/staging, through a **merged pull request** for `stage/prod-*`.
 
 ---
 
@@ -104,6 +106,30 @@ add a **Git** credential for `https://github.com/<you>/release-beacon` with user
 
 The Warehouse discovers `1.0.0` within 2 minutes and the Freight flows to staging by itself.
 
+### 5. Production gate on GitHub
+
+The prod Stages use `kargo/promotion-task-pr.yaml`: Kargo pushes the rendered manifests to a temporary
+branch `kargo/promotion/<name>`, opens a PR into `stage/prod-eu` (or `prod-us`) and waits for the merge.
+
+1. **Target branches must exist** before the first PR. Skip this if you already promoted to prod once:
+
+   ```bash
+   git switch --orphan stage/prod-eu
+   git commit --allow-empty -m "init stage/prod-eu"
+   git push origin stage/prod-eu
+
+   git switch --orphan stage/prod-us
+   git commit --allow-empty -m "init stage/prod-us"
+   git push origin stage/prod-us
+
+   git switch main
+   ```
+
+2. **Protect them:** repo Settings → Rules → Rulesets → New branch ruleset, target `stage/prod-*`:
+   "Require a pull request before merging" (0 approvals: on a personal repo you are also the PR author),
+   "Block force pushes", "Restrict deletions".
+3. **Tidy up:** Settings → General → "Automatically delete head branches", so merged `kargo/promotion/*` branches go away.
+
 Open: dev <http://localhost:8081> · test <http://localhost:8082> · staging <http://localhost:8083> ·
 prod-eu <http://localhost:8091> · prod-us <http://localhost:8092>
 
@@ -118,9 +144,12 @@ prod-eu <http://localhost:8091> · prod-us <http://localhost:8092>
 3. **Bad release is stopped.** Set `features.newGreeting: true`, push. dev gets it, pods are healthy,
    but the `test` verification fails (`/api/hello` → 500). staging never sees this Freight.
    Revert the flag: the next Freight flows again.
-4. **Prod, by hand, in parallel.** In the Kargo UI promote the staging Freight to `prod-eu` and `prod-us`.
-5. **Rollback.** Promote the previous Freight to `prod-eu`. The page turns back to the old version and colour.
-6. **Self-heal.** `kubectl --context kind-beacon-prod-us -n beacon-prod-us delete deploy beacon` — Argo CD brings it back.
+4. **Prod is a code review.** In the Kargo UI promote the staging Freight to `prod-eu` and `prod-us`.
+   Two PRs appear on GitHub. The diff is the exact YAML that will run in production (image tag, replicas,
+   env vars). Merge the `prod-eu` one: Argo CD deploys it. The `prod-us` Promotion keeps waiting.
+5. **Reject a release.** Close the `prod-us` PR without merging: that Promotion fails, prod-us stays on its version.
+6. **Rollback.** Promote the previous Freight to `prod-eu` and merge its PR. The page turns back to the old version and colour.
+7. **Self-heal.** `kubectl --context kind-beacon-prod-us -n beacon-prod-us delete deploy beacon` — Argo CD brings it back.
 
 ## Teardown
 
