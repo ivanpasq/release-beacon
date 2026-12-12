@@ -18,7 +18,7 @@ freight: ""
 
 features:
   # Turning this on ships a bug on purpose: /api/hello answers 500.
-  newGreeting: false
+  newGreeting: true
 
 service:
   port: 8080
