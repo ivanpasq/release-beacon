@@ -122,4 +122,4 @@ spec:
           value: ghcr.io/ivanpasq/release-beacon
       steps:
         - task:
-            name: promote-helm-pr
+            name: promote-helm-approval

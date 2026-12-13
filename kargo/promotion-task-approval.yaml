@@ -1,0 +1,64 @@
+# (wait-for-approval: Akuity Platform only, Kargo v1.12+). Used by prod-us.
+#
+# The approval is the FIRST step: nothing is rendered or pushed before someone says yes.
+# A reject from an eligible user fails the Promotion.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: PromotionTask
+metadata:
+  name: promote-helm-approval
+  namespace: release-beacon
+spec:
+  vars:
+    - name: gitRepo
+    - name: imageRepo
+  steps:
+    - uses: wait-for-approval
+      as: approve
+      config:
+        minApprovals: 1
+
+    - uses: git-clone
+      config:
+        repoURL: ${{ vars.gitRepo }}
+        checkout:
+          - commit: ${{ commitFrom(vars.gitRepo).ID }}
+            path: ./src
+          - branch: stage/${{ ctx.stage }}
+            create: true
+            path: ./out
+
+    - uses: git-clear
+      config:
+        path: ./out
+
+    - uses: helm-template
+      config:
+        path: ./src/charts/beacon
+        releaseName: beacon
+        valuesFiles:
+          - ./src/env/${{ ctx.stage }}/values.yaml
+        setValues:
+          - key: image.tag
+            value: ${{ imageFrom(vars.imageRepo).Tag }}
+          - key: freight
+            value: ${{ ctx.targetFreight.name }}
+        outPath: ./out/manifests.yaml
+
+    - uses: git-commit
+      as: commit
+      config:
+        path: ./out
+        message: "promote beacon ${{ imageFrom(vars.imageRepo).Tag }} to ${{ ctx.stage }} (freight ${{ ctx.targetFreight.name }}, approved in Kargo)"
+
+    - uses: git-push
+      config:
+        path: ./out
+        targetBranch: stage/${{ ctx.stage }}
+
+    - uses: argocd-update
+      config:
+        apps:
+          - name: beacon-${{ ctx.stage }}
+            sources:
+              - repoURL: ${{ vars.gitRepo }}
+                desiredRevision: ${{ task.outputs['commit'].commit }}
