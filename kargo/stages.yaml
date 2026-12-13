@@ -1,3 +1,4 @@
+apiVersion: kargo.akuity.io/v1alpha1
 kind: Stage
 metadata:
   name: dev
