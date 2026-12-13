@@ -7,7 +7,7 @@ image:
 replicas: 1
 
 # Shown on the page. Change it on main to ship a "config-only" release.
-color: "#16a34a"
+color: "#800080"
 
 # Filled per stage.
 stage: ""
