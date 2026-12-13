@@ -16,7 +16,6 @@ region and the Kargo Freight that put it there. It makes every promotion visible
 | Close the prod PR instead of merging | The Promotion fails: rejecting a release is a code-review decision, tracked on GitHub |
 | Bug found in prod-eu | **Rollback** = promote the previous Freight, one click |
 | Delete the Deployment by hand | Argo CD self-heal on a cluster that SaaS cannot reach inbound |
-| Change a Stage by pushing to `main` | The Kargo pipeline itself is GitOps: Argo CD syncs `kargo/` into Kargo |
 | One promotion recipe for 5 Stages | `PromotionTask`, Helm rendered to `stage/<name>` branches (rendered-manifests pattern) |
 
 ## Repo layout
@@ -27,7 +26,7 @@ app/                  Go service + Dockerfile
 charts/beacon/        Helm chart (defaults)
 env/<stage>/          Per-stage Helm values (stage, region, NodePort, replicas)
 clusters/             kind configs for the 3 local clusters
-akuity/argocd/        Declarative Argo CD instance, clusters, ApplicationSet, kargo-pipeline app  (akuity argocd apply)
+akuity/argocd/        Declarative Argo CD instance, clusters, ApplicationSet  (akuity argocd apply)
 akuity/kargo/         Declarative Kargo instance and self-hosted agent       (akuity kargo apply)
 kargo/                Project, ProjectConfig, Warehouse, PromotionTasks (direct push / PR), AnalysisTemplate, Stages
 ```
@@ -101,12 +100,12 @@ akuity kargo agent get-manifests --instance-name release-beacon local \
   | kubectl --context kind-beacon-nonprod apply -f -
 ```
 
-The pipeline itself (`kargo/`) is managed with GitOps: Argo CD syncs it into Kargo.
+Apply the pipeline (`kargo/`) with the Kargo CLI (`<kargo-host>` is shown in the Akuity UI):
 
-1. Argo CD UI → Clusters → **+ Integration** → select the Kargo instance `release-beacon`, name it `kargo`.
-2. Argo CD now picks up `akuity/argocd/kargo-pipeline.yaml` (applied in step 3; re-run
-   `akuity argocd apply -f akuity/argocd/` if you added it later).
-3. From now on, change the pipeline by pushing to `main`: no manual `apply`.
+```bash
+kargo login https://<kargo-host> --sso
+kargo apply -f kargo/
+```
 
 Give Kargo write access to the repo: Kargo UI → project `release-beacon` → Settings → Credentials →
 add a **Git** credential for `https://github.com/<you>/release-beacon` with username and `KARGO_GIT_PAT`.

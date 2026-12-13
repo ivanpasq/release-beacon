@@ -2,10 +2,6 @@ apiVersion: kargo.akuity.io/v1alpha1
 kind: Project
 metadata:
   name: release-beacon
-  annotations:
-    # Created before everything else: the other resources live in its namespace.
-    argocd.argoproj.io/sync-wave: "-1"
-    argocd.argoproj.io/sync-options: Prune=false
 ---
 # Non-prod flows by itself; prod-eu and prod-us are NOT listed: a human promotes them.
 apiVersion: kargo.akuity.io/v1alpha1
