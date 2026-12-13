@@ -7,5 +7,5 @@ spec:
   description: "Self-hosted agent in kind beacon-nonprod"
   data:
     akuityManaged: false
-    remoteArgocd: "<argocd-instance-id>"
+    remoteArgocd: "ofuy6zmi2x9f3vcl"
     size: small
