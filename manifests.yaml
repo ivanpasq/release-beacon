@@ -52,9 +52,9 @@ spec:
             - name: BEACON_REGION
               value: "eu-local"
             - name: BEACON_COLOR
-              value: "#2563eb"
+              value: "#16a34a"
             - name: BEACON_FREIGHT
-              value: "1f1221fc10c4464c38b1d95cb6894599c4da2b03"
+              value: "bfa43ea6e0daa31c4dfb115f94de96b56c265bb4"
             - name: BEACON_FEATURE_NEW_GREETING
               value: "false"
           readinessProbe:
