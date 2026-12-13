@@ -98,13 +98,7 @@ The `beacon-*` Applications show an error until the first promotion creates thei
 akuity kargo apply -f akuity/kargo/
 akuity kargo agent get-manifests --instance-name release-beacon local \
   | kubectl --context kind-beacon-nonprod apply -f -
-```
-
-Apply the pipeline (`kargo/`) with the Kargo CLI (`<kargo-host>` is shown in the Akuity UI):
-
-```bash
-kargo login https://<kargo-host> --sso
-kargo apply -f kargo/
+akuity kargo apply --name release-beacon -f kargo/
 ```
 
 Give Kargo write access to the repo: Kargo UI → project `release-beacon` → Settings → Credentials →
