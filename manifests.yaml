@@ -52,11 +52,11 @@ spec:
             - name: BEACON_REGION
               value: "eu-local"
             - name: BEACON_COLOR
-              value: "#16a34a"
+              value: "#2563eb"
             - name: BEACON_FREIGHT
-              value: "bfa43ea6e0daa31c4dfb115f94de96b56c265bb4"
+              value: "93064f07b6cc864a4cd32c3835092f369b615d16"
             - name: BEACON_FEATURE_NEW_GREETING
-              value: "false"
+              value: "true"
           readinessProbe:
             httpGet:
               path: /healthz
