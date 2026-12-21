@@ -3,4 +3,4 @@ region: eu-local
 service:
   nodePort: 30081
 
-color: "#B2BEB5" 
+color: "#FFA500" 
